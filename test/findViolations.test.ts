@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { defaultConfig } from '../src/defaultConfig.mjs';
-import { findViolations } from '../src/findViolations.mjs';
-import { validateConfig } from '../src/loadConfig.mjs';
+import { validateConfig } from 'src/config/validateConfig';
+import { defaultConfig } from 'src/constants/defaultConfig';
+import { findViolations } from 'src/rules/findViolations';
+import type { KeelsonConfig } from 'src/types/KeelsonConfig';
 
 const config = validateConfig({
   dbFolder: 'src/db/',
@@ -12,7 +13,7 @@ const config = validateConfig({
     { target: 'src/db/', forbid: ['src/api/', 'src/business/'] },
   ],
 });
-const check = (file, text, options = config) => findViolations(file, text, options);
+const check = (file: string, text: string, options: KeelsonConfig = config) => findViolations(file, text, options);
 
 test('accepts a file exporting a function named like the file', () => {
   assert.deepEqual(check('src/business/sale/createSale.ts', 'export async function createSale() {}'), []);
@@ -71,7 +72,10 @@ test('requires db Doc types and mappers to live in mapper/', () => {
 
 test('rejects forbidden layer imports, aliased, relative and dynamic', () => {
   assert.deepEqual(check('src/api/sale/getSaleApi.ts', "import { getSaleInDb } from 'src/db/sale/getSaleInDb';\nexport function getSaleApi() {}"), [['layer-imports', 'src/db/']]);
-  assert.deepEqual(check('src/api/sale/getSaleApi.ts', "import { x } from '../../db/sale/x';\nexport function getSaleApi() {}"), [['layer-imports', 'src/db/']]);
+  assert.deepEqual(check('src/api/sale/getSaleApi.ts', "import { x } from '../../db/sale/x';\nexport function getSaleApi() {}"), [
+    ['relative-imports', '../../db/sale/x'],
+    ['layer-imports', 'src/db/'],
+  ]);
   assert.deepEqual(check('src/db/sale/getSaleInDb.ts', "export async function getSaleInDb() { await import('src/business/sale/x'); }"), [['layer-imports', 'src/business/']]);
   assert.deepEqual(check('src/api/sale/getSaleApi.ts', "import { getSale } from 'src/business/sale/getSale';\nimport { dbx } from 'src/dbHelpers/x';\nexport function getSaleApi() {}"), []);
 });
@@ -97,4 +101,11 @@ test('config validation rejects unknown keys and rules', () => {
   assert.throws(() => validateConfig({ rules: { 'file-names': 'off' } }), /unknown rules: file-names/);
   assert.throws(() => validateConfig({ layers: [{ target: 'src/api/', forbid: [] }] }), /non-empty forbid/);
   assert.deepEqual(validateConfig({}), defaultConfig);
+});
+
+test('rejects relative imports, static, re-exported and dynamic', () => {
+  assert.deepEqual(check('src/business/sale/createSale.ts', "import { x } from './x';\nexport function createSale() {}"), [['relative-imports', './x']]);
+  assert.deepEqual(check('src/utils/all.ts', "export * from '../utils/a';"), [['relative-imports', '../utils/a']]);
+  assert.deepEqual(check('src/business/sale/createSale.ts', "export async function createSale() { await import('./lazy'); }"), [['relative-imports', './lazy']]);
+  assert.deepEqual(check('src/business/sale/createSale.ts', "import { x } from 'src/utils/x';\nimport fs from 'node:fs';\nexport function createSale() {}"), []);
 });

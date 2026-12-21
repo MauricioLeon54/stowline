@@ -1,0 +1,25 @@
+import type { LayerRule } from 'src/types/LayerRule';
+import type { RuleName } from 'src/types/RuleName';
+
+export type KeelsonConfig = {
+  /** Repository path prefixes to check; `''` checks every tracked file. */
+  include: Array<string>;
+  /** Extra regular expressions (as strings) of paths to skip. */
+  exclude: Array<string>;
+  /** Path of the baseline file, relative to the repository root. */
+  baseline: string;
+  /** Most exported functions/constants allowed in one file. */
+  maxValueExports: number;
+  /** Repository path prefix of the persistence layer (`src/db/`); enables `db-mapper-folder`. */
+  dbFolder: string | undefined;
+  /** Import boundaries checked by `layer-imports`. */
+  layers: Array<LayerRule>;
+  /** Files allowed to group unrelated types (an ID registry, for example). */
+  allowUnrelatedTypes: Array<string>;
+  /** Extra misspellings (regular expressions) rejected in exported names. */
+  misspellings: Array<string>;
+  /** Rules turned off for this repository. */
+  rules: Partial<Record<RuleName, 'off'>>;
+  /** Where the rules are explained, printed when a check fails. */
+  docs: string;
+};

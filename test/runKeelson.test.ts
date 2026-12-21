@@ -4,10 +4,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { validateConfig } from '../src/loadConfig.mjs';
-import { runKeelson } from '../src/runKeelson.mjs';
+import { validateConfig } from 'src/config/validateConfig';
+import { runKeelson } from 'src/run/runKeelson';
 
-function makeRepo(files) {
+function makeRepo(files: Record<string, string>) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'keelson-'));
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -18,7 +18,7 @@ function makeRepo(files) {
 
 const config = validateConfig({ include: ['src/'] });
 const legacy = 'export function somethingElse() {}';
-const baselineOf = root => JSON.parse(fs.readFileSync(path.join(root, 'keelson-baseline.json'), 'utf8'));
+const baselineOf = (root: string): unknown => JSON.parse(fs.readFileSync(path.join(root, 'keelson-baseline.json'), 'utf8'));
 
 test('adopting freezes current violations; a new one then fails', () => {
   const { root, files } = makeRepo({ 'src/legacy.ts': legacy, 'src/good.ts': 'export function good() {}' });

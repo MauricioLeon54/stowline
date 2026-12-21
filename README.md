@@ -7,6 +7,7 @@ Ratcheted code-structure checks for TypeScript repositories. A keelson is the be
 - **Constants objects (`as const`) in a `constants/` folder**: `constants/ActivationStatus.ts` holds `ActivationStatuses` and the `ActivationStatus` type.
 - **Persistence mappers in `mapper/`**: `<Entity>Doc`, `mapDocTo<Entity>` and `map<Entity>ToDoc` live in the collection's `mapper/` folder.
 - **Layer boundaries**: the import directions you configure (for example `src/api` never imports `src/db`).
+- **Alias imports only**: `src/…` (or any non-relative specifier), never `./` or `../`.
 - **No known misspellings** in exported names.
 
 Legacy violations are frozen in a baseline that may only shrink, so keelson can be adopted by a large codebase on day one: every new or newly broken file fails, old files are fixed over time.
@@ -48,6 +49,10 @@ Other keys: `exclude` (regular expressions of paths to skip), `baseline` (defaul
 | `keelson --json`               | Every violation as JSON.                                                          |
 
 Checked: tracked and untracked-but-not-ignored `.ts`/`.tsx` files, except `.d.ts`, tests (`.test.`, `.spec.`, `test/`, `tests/`, `__tests__/`, `e2e/`), `scripts/`, `dist/`, `android/`, `ios/` and `*.config.*`. Files with a default export, barrels (`export … from`), `index` files and Lambda entries (exporting `handler`) keep their shape. Any other file that must stay whole says why with `// keelson:exempt <reason>`; it still gets the layer, spelling and folder checks.
+
+## Developing keelson
+
+keelson follows its own rules: TypeScript in `src/`, one function per file, `src/…` imports (rewritten to relative `.js` paths in `dist/` by `tsc-alias`), and `pnpm lint` runs keelson on itself before ESLint and Prettier. `pnpm check` = typecheck, lint, tests; it also runs before `npm publish`.
 
 ## License
 

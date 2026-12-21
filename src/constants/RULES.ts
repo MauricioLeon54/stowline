@@ -1,9 +1,5 @@
-// @ts-check
-
-/** @typedef {keyof typeof RULES} RuleName */
-
 /** One line per rule, printed next to each violation. */
-export const RULES = /** @type {const} */ ({
+export const RULES = {
   'file-name': 'a file exporting code must export a name equal to the file name',
   'type-file-name': 'a types-only file outside a types/ folder must export a type named like the file',
   'value-exports': 'too many exported functions/constants in one file',
@@ -13,4 +9,5 @@ export const RULES = /** @type {const} */ ({
   'db-mapper-folder': "a db Doc type or map…Doc function must live in the collection's mapper/ folder",
   'constant-folder': 'a constants object (`as const`) must live in a constants/ folder',
   'layer-imports': 'a file imports a layer it must not depend on',
-});
+  'relative-imports': 'import through the path alias (`src/…`), never a relative path (`./`, `../`)',
+} as const;
