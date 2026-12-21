@@ -1,0 +1,45 @@
+{
+  "name": "keelson",
+  "version": "0.1.0",
+  "description": "Ratcheted code-structure checks for TypeScript repositories: one export per file named after it, types/ utils/ constants/ folders, db mapper folders and layer boundaries, with a baseline that may only shrink.",
+  "license": "MIT",
+  "author": "Mauricio León",
+  "type": "module",
+  "bin": {
+    "keelson": "./bin/keelson.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "lint",
+    "structure",
+    "architecture",
+    "typescript",
+    "baseline",
+    "ratchet"
+  ],
+  "packageManager": "pnpm@12.15.0",
+  "scripts": {
+    "test": "node --test",
+    "typescript": "tsc -p tsconfig.json",
+    "lint": "prettier --check .",
+    "check": "pnpm typescript && pnpm lint && pnpm test"
+  },
+  "dependencies": {
+    "typescript": "~6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "prettier": "^3.10.2"
+  }
+}
