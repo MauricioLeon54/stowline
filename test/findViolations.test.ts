@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { validateConfig } from 'src/config/validateConfig';
 import { defaultConfig } from 'src/constants/defaultConfig';
 import { findViolations } from 'src/rules/findViolations';
-import type { KeelsonConfig } from 'src/types/KeelsonConfig';
+import type { StowlineConfig } from 'src/types/StowlineConfig';
 
 const config = validateConfig({
   dbFolder: 'src/db/',
@@ -13,7 +13,7 @@ const config = validateConfig({
     { target: 'src/db/', forbid: ['src/api/', 'src/business/'] },
   ],
 });
-const check = (file: string, text: string, options: KeelsonConfig = config) => findViolations(file, text, options);
+const check = (file: string, text: string, options: StowlineConfig = config) => findViolations(file, text, options);
 
 test('accepts a file exporting a function named like the file', () => {
   assert.deepEqual(check('src/business/sale/createSale.ts', 'export async function createSale() {}'), []);
@@ -81,7 +81,7 @@ test('rejects forbidden layer imports, aliased, relative and dynamic', () => {
 });
 
 test('keeps the shape of exempt, barrel, default-export, index and Lambda entry files', () => {
-  assert.deepEqual(check('src/api.ts', '// keelson:exempt the app entry\nexport function a() {}\nexport function b() {}'), []);
+  assert.deepEqual(check('src/api.ts', '// stowline:exempt the app entry\nexport function a() {}\nexport function b() {}'), []);
   assert.deepEqual(check('src/server.ts', '// structure:exempt older marker\nexport function a() {}'), []);
   assert.deepEqual(check('src/utils/all.ts', "export * from 'src/utils/a';"), []);
   assert.deepEqual(check('src/pages/Home.tsx', 'export default function Page() { return null; }'), []);
@@ -89,7 +89,7 @@ test('keeps the shape of exempt, barrel, default-export, index and Lambda entry 
 });
 
 test('an exempt file still gets layer, spelling and folder checks', () => {
-  assert.deepEqual(check('src/api/x.ts', "// keelson:exempt entry\nimport { a } from 'src/db/a';\nexport function a() {}"), [['layer-imports', 'src/db/']]);
+  assert.deepEqual(check('src/api/x.ts', "// stowline:exempt entry\nimport { a } from 'src/db/a';\nexport function a() {}"), [['layer-imports', 'src/db/']]);
 });
 
 test('turning a rule off drops it', () => {

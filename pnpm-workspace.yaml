@@ -1,0 +1,3 @@
+# Install scripts are opt-in. esbuild (used by tsx for tests) needs its native binary.
+allowBuilds:
+  esbuild: true

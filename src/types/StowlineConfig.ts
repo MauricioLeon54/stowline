@@ -1,7 +1,7 @@
 import type { LayerRule } from 'src/types/LayerRule';
 import type { RuleName } from 'src/types/RuleName';
 
-export type KeelsonConfig = {
+export type StowlineConfig = {
   /** Repository path prefixes to check; `''` checks every tracked file. */
   include: Array<string>;
   /** Extra regular expressions (as strings) of paths to skip. */

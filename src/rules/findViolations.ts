@@ -5,11 +5,11 @@ import { MISSPELLINGS } from 'src/constants/MISSPELLINGS';
 import { readModule } from 'src/module/readModule';
 import { findLayerViolations } from 'src/rules/findLayerViolations';
 import { unrelatedTypes } from 'src/rules/unrelatedTypes';
-import type { KeelsonConfig } from 'src/types/KeelsonConfig';
+import type { StowlineConfig } from 'src/types/StowlineConfig';
 import type { Violation } from 'src/types/Violation';
 
 /** Every rule a file breaks. `file` is repository-relative and `text` its contents. */
-export function findViolations(file: string, text: string, config: KeelsonConfig): Array<Violation> {
+export function findViolations(file: string, text: string, config: StowlineConfig): Array<Violation> {
   const base = path.basename(file).replace(/\.(ts|tsx)$/, '');
   const { exports, isBarrel, hasDefault, imports } = readModule(file, text);
   const violations: Array<Violation> = [];
@@ -46,6 +46,6 @@ export function findViolations(file: string, text: string, config: KeelsonConfig
   return withoutDisabled(violations, config);
 }
 
-function withoutDisabled(violations: Array<Violation>, { rules }: KeelsonConfig): Array<Violation> {
+function withoutDisabled(violations: Array<Violation>, { rules }: StowlineConfig): Array<Violation> {
   return violations.filter(([rule]) => rules[rule] !== 'off');
 }

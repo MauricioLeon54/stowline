@@ -1,9 +1,9 @@
 import { RULES } from 'src/constants/RULES';
 import { splitKey } from 'src/run/splitKey';
-import type { KeelsonConfig } from 'src/types/KeelsonConfig';
+import type { StowlineConfig } from 'src/types/StowlineConfig';
 
 /** The failure message: each new violation with its rule, then where the rules are explained. */
-export function describeAdded(added: Array<string>, current: Map<string, string>, { layers, docs }: KeelsonConfig): string {
+export function describeAdded(added: Array<string>, current: Map<string, string>, { layers, docs }: StowlineConfig): string {
   const lines = ['New structure violations:'];
   for (const key of added) {
     const { rule, file } = splitKey(key);

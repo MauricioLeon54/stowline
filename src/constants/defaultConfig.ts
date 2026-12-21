@@ -1,14 +1,14 @@
-import type { KeelsonConfig } from 'src/types/KeelsonConfig';
+import type { StowlineConfig } from 'src/types/StowlineConfig';
 
-export const defaultConfig: KeelsonConfig = {
+export const defaultConfig: StowlineConfig = {
   include: [''],
   exclude: [],
-  baseline: 'keelson-baseline.json',
+  baseline: 'stowline-baseline.json',
   maxValueExports: 5,
   dbFolder: undefined,
   layers: [],
   allowUnrelatedTypes: [],
   misspellings: [],
   rules: {},
-  docs: 'the keelson README',
+  docs: 'the stowline README',
 };

@@ -7,13 +7,13 @@ import { describeAdded } from 'src/run/describeAdded';
 import { describeReport } from 'src/run/describeReport';
 import { readBaseline } from 'src/run/readBaseline';
 import { splitKey } from 'src/run/splitKey';
-import type { KeelsonConfig } from 'src/types/KeelsonConfig';
 import type { Mode } from 'src/types/Mode';
 import type { RunResult } from 'src/types/RunResult';
+import type { StowlineConfig } from 'src/types/StowlineConfig';
 
-type RunKeelsonRequest = {
+type RunStowlineRequest = {
   root: string;
-  config: KeelsonConfig;
+  config: StowlineConfig;
   mode: Mode;
   allowNew?: boolean;
   /** Defaults to the repository's source files. */
@@ -24,7 +24,7 @@ type RunKeelsonRequest = {
  * Checks the repository against its baseline. Baseline entries are `rule path`: counts and names are not part
  * of the key, so a legacy file that shrinks never fails. The baseline may only shrink unless `allowNew` is given.
  */
-export function runKeelson({ root, config, mode, allowNew = false, files = listSourceFiles(root, config) }: RunKeelsonRequest): RunResult {
+export function runStowline({ root, config, mode, allowNew = false, files = listSourceFiles(root, config) }: RunStowlineRequest): RunResult {
   const current = new Map<string, string>();
   for (const file of files) for (const [rule, detail] of findViolations(file, fs.readFileSync(path.join(root, file), 'utf8'), config)) current.set(`${rule} ${file}`, detail);
 
@@ -45,6 +45,6 @@ export function runKeelson({ root, config, mode, allowNew = false, files = listS
   }
 
   if (added.length > 0) return { exitCode: 1, output: describeAdded(added, current, config) };
-  const fixedLine = fixed.length > 0 ? [`${fixed.length} baseline entries are fixed: run \`keelson --update\` to lock the gain.`] : [];
-  return { exitCode: 0, output: [...fixedLine, `keelson ok: ${baseline.size - fixed.length} legacy violations remain`].join('\n') };
+  const fixedLine = fixed.length > 0 ? [`${fixed.length} baseline entries are fixed: run \`stowline --update\` to lock the gain.`] : [];
+  return { exitCode: 0, output: [...fixedLine, `stowline ok: ${baseline.size - fixed.length} legacy violations remain`].join('\n') };
 }

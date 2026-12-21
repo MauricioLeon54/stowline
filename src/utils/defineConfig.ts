@@ -1,6 +1,6 @@
-import type { KeelsonConfig } from 'src/types/KeelsonConfig';
+import type { StowlineConfig } from 'src/types/StowlineConfig';
 
-/** Typed identity for `keelson.config.mjs`. */
-export function defineConfig(config: Partial<KeelsonConfig>): Partial<KeelsonConfig> {
+/** Typed identity for `stowline.config.mjs`. */
+export function defineConfig(config: Partial<StowlineConfig>): Partial<StowlineConfig> {
   return config;
 }
