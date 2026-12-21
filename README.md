@@ -52,7 +52,7 @@ Checked: tracked and untracked-but-not-ignored `.ts`/`.tsx` files, except `.d.ts
 
 ## Developing keelson
 
-keelson follows its own rules: TypeScript in `src/`, one function per file, `src/…` imports (rewritten to relative `.js` paths in `dist/` by `tsc-alias`), and `pnpm lint` runs keelson on itself before ESLint and Prettier. `pnpm check` = typecheck, lint, tests; it also runs before `npm publish`.
+keelson follows its own rules: TypeScript in `src/`, one function per file, `src/…` imports (rewritten to relative `.js` paths in `dist/` by `tsc-alias`), and `pnpm lint` runs keelson on itself before ESLint and Prettier. `pnpm check` = typecheck, lint, tests; it also runs before `npm publish`. Run `pnpm build` before `npm publish`: npm validates the `bin` path before its own scripts run.
 
 ## License
 

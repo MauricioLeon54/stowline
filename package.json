@@ -6,7 +6,7 @@
   "author": "Mauricio León",
   "type": "module",
   "bin": {
-    "keelson": "./dist/bin/keelson.js"
+    "keelson": "dist/bin/keelson.js"
   },
   "exports": {
     ".": {
