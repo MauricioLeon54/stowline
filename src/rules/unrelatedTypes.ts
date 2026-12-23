@@ -1,10 +1,12 @@
-import { subjectWords } from 'src/rules/subjectWords';
+import { isSameWord } from 'src/rules/isSameWord';
+import { nameWords } from 'src/rules/nameWords';
 import type { ExportedName } from 'src/types/ExportedName';
 
 /** Types that share no subject word with the file name and are not declared next to / used by a related type. */
 export function unrelatedTypes(base: string, types: Array<ExportedName>): Array<ExportedName> {
-  const fileWords = new Set(subjectWords(base));
-  const related = new Set(types.filter(({ name }) => name === base || subjectWords(name).some(word => fileWords.has(word))).map(({ name }) => name));
+  const fileWords = nameWords(base);
+  const sharesWord = (name: string) => nameWords(name).some(word => fileWords.some(fileWord => isSameWord(word, fileWord)));
+  const related = new Set(types.filter(({ name }) => name === base || sharesWord(name)).map(({ name }) => name));
   const mentions = (text: string | undefined, name: string) => new RegExp(`\\b${name}\\b`).test(text ?? '');
   for (let grew = true; grew;) {
     grew = false;

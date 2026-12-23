@@ -52,6 +52,13 @@ test('flags types unrelated to a code file but keeps related ones', () => {
   assert.deepEqual(check('src/types/Sale.ts', related), []);
 });
 
+test('relates a type to its file through singular and plural forms and acronyms', () => {
+  const expenses = 'export const expenseApis = {};\nexport type FilterExpensesApiResponse = { total: number };';
+  assert.deepEqual(check('src/Api/routes/store/expenseApis.ts', expenses), []);
+  const kds = 'export const kdsRoutes = [];\nexport type KDSRoutesNamedMap = { home: string };';
+  assert.deepEqual(check('src/router/routes/store/kdsRoutes.ts', kds), []);
+});
+
 test('flags a types file grouping different subjects unless allowed', () => {
   const text = 'export type Sale = { id: string };\nexport type Driver = { id: string };';
   assert.deepEqual(check('src/types/Sale.ts', text), [['unrelated-types', 'Driver']]);
