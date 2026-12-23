@@ -9,7 +9,7 @@ import { splitKey } from 'src/run/splitKey';
 import type { FileRename } from 'src/types/FileRename';
 
 /** Renames the files, rewrites every specifier pointing at them and moves their baseline entries. Returns how many specifiers each rename rewrote. */
-export function applyFileRenames(root: string, renames: Array<FileRename>, baselinePath: string): Map<FileRename, number> {
+export function applyFileRenames(root: string, renames: Array<FileRename>, baselinePath: string, aliases: Record<string, string> = {}): Map<FileRename, number> {
   const renamesByTarget = new Map(renames.map(rename => [rename.from.replace(/\.(ts|tsx)$/, ''), rename]));
   const rewriteCounts = new Map<FileRename, number>(renames.map(rename => [rename, 0]));
   const importers = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
@@ -20,7 +20,7 @@ export function applyFileRenames(root: string, renames: Array<FileRename>, basel
     const importerPath = path.join(root, importer);
     const text = fs.readFileSync(importerPath, 'utf8');
     const next = text.replace(/(['"`])([^'"`\n$]+)\1/g, (quoted, quote: string, specifier: string) => {
-      const rewritten = rewriteSpecifier(specifier, importer, renamesByTarget);
+      const rewritten = rewriteSpecifier(specifier, importer, renamesByTarget, aliases);
       if (!rewritten) return quoted;
       rewriteCounts.set(rewritten.rename, (rewriteCounts.get(rewritten.rename) ?? 0) + 1);
       return `${quote}${rewritten.specifier}${quote}`;

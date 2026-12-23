@@ -4,6 +4,7 @@ export const defaultConfig: StowlineConfig = {
   include: [''],
   exclude: [],
   extensions: ['.ts', '.tsx'],
+  aliases: {},
   baseline: 'stowline-baseline.json',
   maxValueExports: 5,
   dbFolder: undefined,

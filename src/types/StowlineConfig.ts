@@ -10,6 +10,8 @@ export type StowlineConfig = {
   exclude: Array<string>;
   /** File extensions to check. `.vue` checks the imports of `<script>` blocks (relative imports, layers). */
   extensions: Array<string>;
+  /** Path aliases besides the repository path itself, prefix → repository prefix (`{ 'components/': 'src/components/' }`): layers and `--fix` resolve them. */
+  aliases: Record<string, string>;
   /** Path of the baseline file, relative to the repository root. */
   baseline: string;
   /** Most exported functions/constants allowed in one file. */

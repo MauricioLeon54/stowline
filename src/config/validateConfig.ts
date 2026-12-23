@@ -15,6 +15,8 @@ export function validateConfig(loaded: Record<string, unknown>): StowlineConfig 
   for (const { path, pattern } of config.exportNames)
     if (typeof path !== 'string' || typeof pattern !== 'string' || !/\{name\}|\{Name\}/.test(pattern))
       throw new Error('stowline: each exportNames entry needs a path and a pattern containing {name} or {Name}');
+  if (Object.entries(config.aliases).some(([alias, target]) => typeof target !== 'string' || !alias.endsWith('/') || !target.endsWith('/')))
+    throw new Error("stowline: aliases map a prefix ending in / to a repository prefix ending in /, such as { 'components/': 'src/components/' }");
   if (config.extensions.some(extension => !/^\.[a-z]+$/.test(extension))) throw new Error('stowline: extensions look like .ts, .tsx or .vue');
   if (config.routes) {
     const { target, calls } = config.routes as { target: unknown; calls: unknown };

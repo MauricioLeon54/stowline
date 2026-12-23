@@ -92,3 +92,9 @@ test('accepts the constant-case form of the file name and its plural', () => {
   );
   assert.deepEqual(findViolations('src/config/appVersion.ts', "export const APP_VERSIONS_OLD = '1.0.0';", config), [['file-name', 'APP_VERSIONS_OLD']]);
 });
+
+test('resolves aliases before checking layers', () => {
+  const aliasConfig = validateConfig({ aliases: { 'components/': 'src/components/' }, layers: [{ target: 'src/utils/', forbid: ['src/components/'] }] });
+  assert.deepEqual(findViolations('src/utils/formatCard.ts', "import { Card } from 'components/Card';\nexport function formatCard() {}", aliasConfig), [['layer-imports', 'src/components/']]);
+  assert.throws(() => validateConfig({ aliases: { components: 'src/components/' } }), /aliases/);
+});

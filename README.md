@@ -39,6 +39,7 @@ export default {
 Other keys:
 
 - `exclude`: regular expressions of paths to skip.
+- `aliases`: path aliases besides the repository path itself, prefix → repository prefix, such as `{ 'components/': 'src/components/', '@/': 'src/' }`. Layer checks resolve them, and `--fix` rewrites aliased imports keeping the alias.
 - `extensions` (default `['.ts', '.tsx']`): add `'.vue'` to check the imports of `<script>` blocks (relative imports, layers, routes). A component's shape is not checked: it is named by its file and exported by default.
 - `exportNames`: export names allowed besides the file name in a folder. `{name}` is the file name, `{Name}` the same with a capital first letter: `{ path: 'src/stores/', pattern: 'use{Name}' }` accepts `useCartStore` from `cartStore.ts`.
 - `routes`: where routes are declared and the position of the path argument of each route function, such as `{ target: 'src/api/', calls: { apiMethod: 1, get: 0, post: 0 } }`. Literal pieces of template paths are checked (`${url}/get-sale/:saleId`); `:params`, `*` and hyphens next to interpolations are allowed. A route registered right after a `@deprecated <reason>` comment is skipped: keep the old path as an alias of the new one until its clients are gone.

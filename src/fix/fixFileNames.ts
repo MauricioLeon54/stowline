@@ -16,7 +16,7 @@ type FixFileNamesRequest = {
 /** `--fix`: renames single-export files breaking `file-name` after their export and rewrites their importers. */
 export function fixFileNames({ root, config, files, isDryRun }: FixFileNamesRequest): RunResult {
   const { renames, skipped } = planFileRenames(root, files, config);
-  const counts = isDryRun ? undefined : applyFileRenames(root, renames, path.join(root, config.baseline));
+  const counts = isDryRun ? undefined : applyFileRenames(root, renames, path.join(root, config.baseline), config.aliases);
   const lines = renames.map(rename => `  ${rename.from} → ${rename.to}${counts ? ` (${counts.get(rename) ?? 0} imports)` : ''}`);
   const header = `${isDryRun ? 'would rename' : 'renamed'} ${renames.length} files`;
   const skippedLines = skipped.length > 0 ? [`\nskipped ${skipped.length}:`, ...skipped.map(line => `  ${line}`)] : [];

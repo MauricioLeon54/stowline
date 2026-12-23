@@ -102,3 +102,16 @@ test('names a file after the {name} of a configured export pattern', () => {
   const storeConfig = validateConfig({ include: ['src/'], exportNames: [{ path: 'src/stores/', pattern: 'use{Name}' }] });
   assert.match(fixFileNames({ root, config: storeConfig, files: ['src/stores/comissionStore.ts'], isDryRun: true }).output, /comissionStore\.ts → src\/stores\/commissionStore\.ts/);
 });
+
+test('rewrites aliased importers and keeps the alias', () => {
+  const root = makeGitRepo({
+    'src/components/utils/cards.ts': 'export function buildCard() {}',
+    'src/components/Card.vue': "<script setup lang=\"ts\">\nimport { buildCard } from 'components/utils/cards';\nimport { x } from '@/components/utils/cards';\n</script>",
+  });
+  const aliasConfig = validateConfig({ include: ['src/'], aliases: { 'components/': 'src/components/', '@/': 'src/' } });
+  fixFileNames({ root, config: aliasConfig, files: ['src/components/utils/cards.ts'], isDryRun: false });
+  assert.equal(
+    read(root, 'src/components/Card.vue'),
+    "<script setup lang=\"ts\">\nimport { buildCard } from 'components/utils/buildCard';\nimport { x } from '@/components/utils/buildCard';\n</script>"
+  );
+});
