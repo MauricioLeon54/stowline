@@ -42,8 +42,9 @@ export function planFileRenames(root: string, files: Array<string>, config: Stow
       continue;
     }
     // One edit per ten characters, at least one: apiStoreCashRegister vs apiStoreCahRegister, not renameMe vs renamed.
+    // A file name with a known misspelling next to a correct export (getComission.ts → getCommission) is the one to fix.
     const distance = editDistance(base.toLowerCase(), value.name.toLowerCase());
-    if (distance > 0 && distance <= Math.max(1, Math.floor(base.length / 10))) {
+    if (distance > 0 && distance <= Math.max(1, Math.floor(base.length / 10)) && !misspelling.test(base)) {
       plan.skipped.push(`${file}: ${value.name} is a typo away from the file name; fix whichever is misspelled by hand`);
       continue;
     }

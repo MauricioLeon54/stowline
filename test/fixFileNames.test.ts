@@ -80,3 +80,8 @@ test('never renames a file a config names by path, a type-subject file or a typo
   assert.match(result.output, /SaleVm\.ts: its subject is the type SaleVm; move createSaleVm to its own file/);
   assert.match(result.output, /apiStoreCashRegister\.ts: apiStoreCahRegister is a typo away/);
 });
+
+test('renames a misspelled file name after its corrected export', () => {
+  const root = makeGitRepo({ 'src/getComissionApi.ts': 'export function getCommissionApi() {}' });
+  assert.match(fixFileNames({ root, config, files: ['src/getComissionApi.ts'], isDryRun: true }).output, /src\/getComissionApi\.ts → src\/getCommissionApi\.ts/);
+});
