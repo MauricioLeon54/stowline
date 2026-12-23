@@ -15,7 +15,7 @@ export function findShapeViolations(file: string, base: string, exports: Array<E
   const [firstValue] = values;
   const [firstType] = types;
 
-  const isConstantsFile = config.constantFamilies && /(^|\/)constants\//.test(file);
+  const isConstantsFile = config.constantFamilies.some(folder => file.startsWith(folder));
   if (isConstantsFile) violations.push(...findConstantFamilyViolations(base, values, allowedNames));
   else if (firstValue && !values.some(({ name }) => allowedNames.includes(name))) violations.push(['file-name', firstValue.name]);
   if (firstType && values.length === 0 && !inTypesFolder && !types.some(({ name }) => name === base)) violations.push(['type-file-name', firstType.name]);

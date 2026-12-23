@@ -22,11 +22,11 @@ export type StowlineConfig = {
   /** Import boundaries checked by `layer-imports`. */
   layers: Array<LayerRule>;
   /**
-   * Lets a file in a constants/ folder hold a family of related values (SupportMeetingLimits.ts: SUPPORT_MEETING_DURATION_MINUTES,
+   * Folders (path prefixes, such as `src/constants/`) whose files may hold a family of related values (SupportMeetingLimits.ts: SUPPORT_MEETING_DURATION_MINUTES,
    * MAX_SUPPORT_MEETING_PROPOSED_TIMES, …): every value must share a subject word with the file name, `maxValueExports` still
    * applies, and functions are reported by `constant-function`.
    */
-  constantFamilies: boolean;
+  constantFamilies: Array<string>;
   /** Folders some files must live in, by file name (view models under the API layer, for example). */
   placements: Array<PlacementRule>;
   /** Export names allowed besides the file name in some folders (Pinia stores: `cartStore.ts` → `useCartStore`). */

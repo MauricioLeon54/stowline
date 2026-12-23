@@ -11,7 +11,7 @@ export const defaultConfig: StowlineConfig = {
   layers: [],
   exportNames: [],
   placements: [],
-  constantFamilies: false,
+  constantFamilies: [],
   routes: undefined,
   allowUnrelatedTypes: [],
   misspellings: [],

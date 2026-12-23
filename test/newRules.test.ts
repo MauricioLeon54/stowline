@@ -116,7 +116,7 @@ test('a route word pattern accepts field-name words and still rejects camelCase 
 });
 
 test('constant families: related values pass, strangers and functions do not', () => {
-  const familyConfig = validateConfig({ constantFamilies: true });
+  const familyConfig = validateConfig({ constantFamilies: ['src/constants/'] });
   const limits = 'export const SUPPORT_MEETING_DURATION_MINUTES = 30;\nexport const MAX_SUPPORT_MEETING_PROPOSED_TIMES = 3;';
   assert.deepEqual(findViolations('src/constants/SupportMeetingLimits.ts', limits, familyConfig), []);
   assert.deepEqual(findViolations('src/constants/Day.ts', "export const Days = { MONDAY: 'MONDAY' } as const;\nexport type Day = keyof typeof Days;", familyConfig), []);
@@ -125,4 +125,6 @@ test('constant families: related values pass, strangers and functions do not', (
   const withFunction = "export const TicketTemplateFieldKeys = { A: 'A' } as const;\nexport function isHidingForbidden() { return true; }\nexport const getAllowedAligns = () => [];";
   assert.deepEqual(findViolations('src/constants/TicketTemplateField.ts', withFunction, familyConfig), [['constant-function', 'isHidingForbidden,getAllowedAligns']]);
   assert.deepEqual(findViolations('src/utils/limits.ts', limits, familyConfig), [['file-name', 'SUPPORT_MEETING_DURATION_MINUTES']]);
+  assert.deepEqual(findViolations('src/translates/constants/translateSaleStatus.ts', 'export function translateSaleStatus() {}', familyConfig), []);
+  assert.throws(() => validateConfig({ constantFamilies: true }), /constantFamilies/);
 });
