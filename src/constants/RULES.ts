@@ -8,6 +8,7 @@ export const RULES = {
   'spelling': 'identifier contains a known misspelling',
   'db-mapper-folder': "a db Doc type or map…Doc function must live in the collection's mapper/ folder",
   'constant-folder': 'a constants object (`as const`) must live in a constants/ folder',
+  'placement': 'a file with this kind of name must live in its configured folder',
   'layer-imports': 'a file imports a layer it must not depend on',
   'relative-imports': 'import through the path alias (`src/…`), never a relative path (`./`, `../`)',
   'route-path': 'route path segments are kebab-case and correctly spelled; keep an old path only as a `@deprecated` alias',

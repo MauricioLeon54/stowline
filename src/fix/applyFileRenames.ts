@@ -31,6 +31,7 @@ export function applyFileRenames(root: string, renames: Array<FileRename>, basel
   for (const { from, to } of renames) {
     // Through a temporary name, so a case-only rename also works on case-insensitive file systems.
     const temporary = path.join(root, `${to}.stowline-rename`);
+    fs.mkdirSync(path.dirname(temporary), { recursive: true });
     fs.renameSync(path.join(root, from), temporary);
     fs.renameSync(temporary, path.join(root, to));
   }

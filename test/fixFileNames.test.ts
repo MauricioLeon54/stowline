@@ -115,3 +115,18 @@ test('rewrites aliased importers and keeps the alias', () => {
     "<script setup lang=\"ts\">\nimport { buildCard } from 'components/utils/buildCard';\nimport { x } from '@/components/utils/buildCard';\n</script>"
   );
 });
+
+test('flags misplaced files by name and moves them from moveFrom, keeping their subfolder', () => {
+  const root = makeGitRepo({
+    'src/types/admin/UserVm.ts': 'export type UserVm = { id: string };',
+    'src/pages/User.vue': '<script setup lang="ts">\nimport type { UserVm } from \'src/types/admin/UserVm\';\n</script>',
+    'src/utils/buildUserVm.ts': 'export function buildUserVm() {}',
+  });
+  const placementConfig = validateConfig({
+    include: ['src/'],
+    placements: [{ files: '^[A-Z]\\w*Vm$', path: 'src/Api/types/', moveFrom: 'src/types/', message: 'view models live with the API client' }],
+  });
+  const result = fixFileNames({ root, config: placementConfig, files: ['src/types/admin/UserVm.ts', 'src/utils/buildUserVm.ts'], isDryRun: false });
+  assert.match(result.output, /src\/types\/admin\/UserVm\.ts → src\/Api\/types\/admin\/UserVm\.ts \(1 imports\)/);
+  assert.match(read(root, 'src/pages/User.vue'), /from 'src\/Api\/types\/admin\/UserVm'/);
+});

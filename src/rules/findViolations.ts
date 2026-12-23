@@ -29,6 +29,9 @@ export function findViolations(file: string, text: string, config: StowlineConfi
   // A component is named by its file and exported by default: only its imports are checked.
   if (isVue) return withoutDisabled(violations, config);
 
+  const placement = config.placements.find(({ files, path: folder }) => new RegExp(files).test(base) && !file.startsWith(folder));
+  if (placement) violations.push(['placement', placement.path]);
+
   if (config.dbFolder && file.startsWith(config.dbFolder) && !file.includes('/mapper/') && /(?:Doc|ToDoc|FromDoc)$|^mapDocTo/.test(base)) violations.push(['db-mapper-folder', base]);
   const constObject = exports.find(({ isConstObject }) => isConstObject);
   if (constObject && !/(^|\/)constants\//.test(file)) violations.push(['constant-folder', constObject.name]);

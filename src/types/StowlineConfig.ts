@@ -1,5 +1,6 @@
 import type { ExportNameRule } from 'src/types/ExportNameRule';
 import type { LayerRule } from 'src/types/LayerRule';
+import type { PlacementRule } from 'src/types/PlacementRule';
 import type { RouteRule } from 'src/types/RouteRule';
 import type { RuleName } from 'src/types/RuleName';
 
@@ -20,6 +21,8 @@ export type StowlineConfig = {
   dbFolder: string | undefined;
   /** Import boundaries checked by `layer-imports`. */
   layers: Array<LayerRule>;
+  /** Folders some files must live in, by file name (view models under the API layer, for example). */
+  placements: Array<PlacementRule>;
   /** Export names allowed besides the file name in some folders (Pinia stores: `cartStore.ts` → `useCartStore`). */
   exportNames: Array<ExportNameRule>;
   /** Where routes are declared; enables `route-path`. */

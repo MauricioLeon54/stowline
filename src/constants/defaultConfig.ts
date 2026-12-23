@@ -10,6 +10,7 @@ export const defaultConfig: StowlineConfig = {
   dbFolder: undefined,
   layers: [],
   exportNames: [],
+  placements: [],
   routes: undefined,
   allowUnrelatedTypes: [],
   misspellings: [],

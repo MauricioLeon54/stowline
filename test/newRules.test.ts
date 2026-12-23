@@ -98,3 +98,11 @@ test('resolves aliases before checking layers', () => {
   assert.deepEqual(findViolations('src/utils/formatCard.ts', "import { Card } from 'components/Card';\nexport function formatCard() {}", aliasConfig), [['layer-imports', 'src/components/']]);
   assert.throws(() => validateConfig({ aliases: { components: 'src/components/' } }), /aliases/);
 });
+
+test('a placement rule flags a matching file outside its folder only', () => {
+  const placementConfig = validateConfig({ placements: [{ files: '^[A-Z]\\w*Vm$', path: 'src/Api/types/' }] });
+  assert.deepEqual(findViolations('src/types/UserVm.ts', 'export type UserVm = { id: string };', placementConfig), [['placement', 'src/Api/types/']]);
+  assert.deepEqual(findViolations('src/Api/types/UserVm.ts', 'export type UserVm = { id: string };', placementConfig), []);
+  assert.deepEqual(findViolations('src/utils/buildUserVm.ts', 'export function buildUserVm() {}', placementConfig), []);
+  assert.throws(() => validateConfig({ placements: [{ files: 'Vm$', path: 'src/Api/types' }] }), /placements/);
+});

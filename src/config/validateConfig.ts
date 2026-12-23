@@ -15,6 +15,11 @@ export function validateConfig(loaded: Record<string, unknown>): StowlineConfig 
   for (const { path, pattern } of config.exportNames)
     if (typeof path !== 'string' || typeof pattern !== 'string' || !/\{name\}|\{Name\}/.test(pattern))
       throw new Error('stowline: each exportNames entry needs a path and a pattern containing {name} or {Name}');
+  for (const { files, path, moveFrom } of config.placements) {
+    if (typeof files !== 'string' || typeof path !== 'string' || !path.endsWith('/') || (moveFrom !== undefined && (typeof moveFrom !== 'string' || !moveFrom.endsWith('/'))))
+      throw new Error('stowline: each placements entry needs files (a regular expression) and a path ending in /; moveFrom, when given, ends in /');
+    new RegExp(files);
+  }
   if (Object.entries(config.aliases).some(([alias, target]) => typeof target !== 'string' || !alias.endsWith('/') || !target.endsWith('/')))
     throw new Error("stowline: aliases map a prefix ending in / to a repository prefix ending in /, such as { 'components/': 'src/components/' }");
   if (config.extensions.some(extension => !/^\.[a-z]+$/.test(extension))) throw new Error('stowline: extensions look like .ts, .tsx or .vue');
