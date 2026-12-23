@@ -9,6 +9,8 @@ Ratcheted code-structure checks for TypeScript repositories. Stowage puts every 
 - **Layer boundaries**: the import directions you configure (for example `src/api` never imports `src/db`).
 - **Alias imports only**: `src/…` (or any non-relative specifier), never `./` or `../`.
 - **No known misspellings** in exported names.
+- **Route paths** (when `routes` is set): kebab-case, correctly spelled segments; an old path stays only as a `@deprecated <reason>` alias.
+- **No stale exemptions**: a `stowline:exempt` marker on a file that breaks no rule it skips fails, so markers never outlive their reason.
 
 Legacy violations are frozen in a baseline that may only shrink, so stowline can be adopted by a large codebase on day one: every new or newly broken file fails, old files are fixed over time.
 
@@ -34,21 +36,32 @@ export default {
 };
 ```
 
-Other keys: `exclude` (regular expressions of paths to skip), `baseline` (default `stowline-baseline.json`), `maxValueExports` (default 5), `allowUnrelatedTypes` (files allowed to group unrelated types, such as an ID registry), `misspellings` (extra regular expressions) and `rules` (`{ 'constant-folder': 'off' }`). Unknown keys and rule names fail, so a typo never turns a check off.
+Other keys:
+
+- `exclude`: regular expressions of paths to skip.
+- `extensions` (default `['.ts', '.tsx']`): add `'.vue'` to check the imports of `<script>` blocks (relative imports, layers, routes). A component's shape is not checked: it is named by its file and exported by default.
+- `exportNames`: export names allowed besides the file name in a folder. `{name}` is the file name, `{Name}` the same with a capital first letter: `{ path: 'src/stores/', pattern: 'use{Name}' }` accepts `useCartStore` from `cartStore.ts`.
+- `routes`: where routes are declared and the position of the path argument of each route function, such as `{ target: 'src/api/', calls: { apiMethod: 1, get: 0, post: 0 } }`. Literal pieces of template paths are checked (`${url}/get-sale/:saleId`); `:params`, `*` and hyphens next to interpolations are allowed. A route registered right after a `@deprecated <reason>` comment is skipped: keep the old path as an alias of the new one until its clients are gone.
+- `baseline` (default `stowline-baseline.json`), `maxValueExports` (default 5), `allowUnrelatedTypes` (files allowed to group unrelated types, such as an ID registry), `misspellings` (extra regular expressions, for exported names and route segments) and `rules` (`{ 'constant-folder': 'off' }`).
+
+Unknown keys and rule names fail, so a typo never turns a check off.
 
 `layers[].forbid` lists import specifier prefixes; relative imports are resolved to repository paths first. Type-only and dynamic imports count.
 
 ## Commands
 
-| Command                         | Does                                                                              |
-| ------------------------------- | --------------------------------------------------------------------------------- |
-| `stowline`                      | Fails on any violation missing from the baseline. Put it first in your lint step. |
-| `stowline --update`             | Drops fixed entries from the baseline. Fails if there are new violations.         |
-| `stowline --update --allow-new` | Adoption only: freezes every current violation as legacy.                         |
-| `stowline --report`             | Lists every violation by rule.                                                    |
-| `stowline --json`               | Every violation as JSON.                                                          |
+| Command                         | Does                                                                                                                                                                                                                                                                                                             |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stowline`                      | Fails on any violation missing from the baseline. Put it first in your lint step.                                                                                                                                                                                                                                |
+| `stowline --update`             | Drops fixed entries from the baseline. Fails if there are new violations.                                                                                                                                                                                                                                        |
+| `stowline --update --allow-new` | Adoption only: freezes every current violation as legacy.                                                                                                                                                                                                                                                        |
+| `stowline --report [--all]`     | Lists violations by rule, 40 per rule unless `--all`.                                                                                                                                                                                                                                                            |
+| `stowline --json`               | Every violation as JSON.                                                                                                                                                                                                                                                                                         |
+| `stowline --fix [--dry-run]`    | Renames each single-export file breaking `file-name` after its export, rewrites every import of it (alias, relative, `.js`, in `.ts`/`.js`/`.vue` files, tests and scripts included) and moves its baseline entries. Files that need a split, a misspelled export or a name already taken are listed as skipped. |
 
-Checked: tracked and untracked-but-not-ignored `.ts`/`.tsx` files, except `.d.ts`, tests (`.test.`, `.spec.`, `test/`, `tests/`, `__tests__/`, `e2e/`), `scripts/`, `dist/`, `android/`, `ios/` and `*.config.*`. Files with a default export, barrels (`export … from`), `index` files and Lambda entries (exporting `handler`) keep their shape. Any other file that must stay whole says why with `// stowline:exempt <reason>`; it still gets the layer, spelling and folder checks.
+`--path <prefix>` limits `--report`, `--json` and `--fix` to the files under a path, and `--rule <name>` limits `--report` and `--json` to one rule, so a cleanup can go folder by folder. After `--fix`, run your type check and `stowline --update`.
+
+Checked: tracked and untracked-but-not-ignored files with the configured extensions, except `.d.ts`, tests (`.test.`, `.spec.`, `test/`, `tests/`, `__tests__/`, `e2e/`), `scripts/`, `dist/`, `android/`, `ios/` and `*.config.*`. Files with a default export, barrels (`export … from`), `index` files and Lambda entries (exporting `handler`) keep their shape. Any other file that must stay whole says why with a comment that starts with the marker, `// stowline:exempt <reason>`; it still gets the layer, spelling and folder checks.
 
 ## Developing stowline
 

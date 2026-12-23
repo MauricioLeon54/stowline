@@ -28,7 +28,7 @@ export function readModule(file: string, text: string): ModuleShape {
     else if (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement) || ts.isEnumDeclaration(statement)) exports.push({ name: statement.name?.text ?? '(anonymous)', isType: false });
   }
   collectDynamicImports(source, imports);
-  return { exports, isBarrel, hasDefault, imports };
+  return { exports, isBarrel, hasDefault, imports, source };
 }
 
 function isConstObject({ initializer }: ts.VariableDeclaration, source: ts.SourceFile): boolean {

@@ -8,14 +8,19 @@ import { describeReport } from 'src/run/describeReport';
 import { readBaseline } from 'src/run/readBaseline';
 import { splitKey } from 'src/run/splitKey';
 import type { Mode } from 'src/types/Mode';
+import type { RuleName } from 'src/types/RuleName';
 import type { RunResult } from 'src/types/RunResult';
 import type { StowlineConfig } from 'src/types/StowlineConfig';
 
 type RunStowlineRequest = {
   root: string;
   config: StowlineConfig;
-  mode: Mode;
+  mode: Exclude<Mode, 'fix'>;
   allowNew?: boolean;
+  /** Report and json only: just this rule. */
+  rule?: RuleName | undefined;
+  /** Report only: every violation instead of 40 per rule. */
+  showAll?: boolean;
   /** Defaults to the repository's source files. */
   files?: Array<string>;
 };
@@ -24,12 +29,15 @@ type RunStowlineRequest = {
  * Checks the repository against its baseline. Baseline entries are `rule path`: counts and names are not part
  * of the key, so a legacy file that shrinks never fails. The baseline may only shrink unless `allowNew` is given.
  */
-export function runStowline({ root, config, mode, allowNew = false, files = listSourceFiles(root, config) }: RunStowlineRequest): RunResult {
+export function runStowline({ root, config, mode, allowNew = false, rule, showAll = false, files = listSourceFiles(root, config) }: RunStowlineRequest): RunResult {
   const current = new Map<string, string>();
   for (const file of files) for (const [rule, detail] of findViolations(file, fs.readFileSync(path.join(root, file), 'utf8'), config)) current.set(`${rule} ${file}`, detail);
 
-  if (mode === 'json') return { exitCode: 0, output: JSON.stringify([...current].map(([key, detail]) => ({ ...splitKey(key), detail }))) };
-  if (mode === 'report') return { exitCode: 0, output: describeReport(current) };
+  if (mode === 'json' || mode === 'report') {
+    const listed = new Map([...current].filter(([key]) => !rule || splitKey(key).rule === rule));
+    if (mode === 'json') return { exitCode: 0, output: JSON.stringify([...listed].map(([key, detail]) => ({ ...splitKey(key), detail }))) };
+    return { exitCode: 0, output: describeReport(listed, showAll ? Infinity : 40) };
+  }
 
   const baselinePath = path.join(root, config.baseline);
   const baseline = new Set(readBaseline(baselinePath));

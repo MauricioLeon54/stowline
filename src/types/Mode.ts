@@ -1,1 +1,1 @@
-export type Mode = 'check' | 'update' | 'report' | 'json';
+export type Mode = 'check' | 'update' | 'report' | 'json' | 'fix';

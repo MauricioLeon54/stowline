@@ -3,28 +3,28 @@
 //   stowline                        check (CI / lint): fails on any violation missing from the baseline
 //   stowline --update               rewrite the baseline, dropping fixed entries only
 //   stowline --update --allow-new   adopt stowline: freeze every current violation as legacy
-//   stowline --report               list every violation, by rule
+//   stowline --report [--all]       list every violation, by rule (40 per rule unless --all)
 //   stowline --json                 every violation as JSON
+//   stowline --fix [--dry-run]      rename single-export files after their export and rewrite their importers
+// --path <prefix> limits report, json and fix to files under a path; --rule <name> limits report and json to one rule.
 import { loadConfig } from 'src/config/loadConfig';
+import { listSourceFiles } from 'src/files/listSourceFiles';
+import { fixFileNames } from 'src/fix/fixFileNames';
+import { parseArguments } from 'src/run/parseArguments';
 import { runStowline } from 'src/run/runStowline';
-import type { Mode } from 'src/types/Mode';
 
-const KNOWN_ARGUMENTS = new Set(['--update', '--allow-new', '--report', '--json']);
-const args = new Set(process.argv.slice(2));
-const unknownArguments = [...args].filter(arg => !KNOWN_ARGUMENTS.has(arg));
-
-if (unknownArguments.length > 0) {
-  console.error(`stowline: unknown arguments: ${unknownArguments.join(' ')}`);
-  process.exitCode = 2;
-} else {
+try {
   const root = process.cwd();
-  const mode: Mode = args.has('--json') ? 'json' : args.has('--report') ? 'report' : args.has('--update') ? 'update' : 'check';
-  try {
-    const { exitCode, output } = runStowline({ root, config: await loadConfig(root), mode, allowNew: args.has('--allow-new') });
-    (exitCode === 0 ? process.stdout : process.stderr).write(`${output}\n`);
-    process.exitCode = exitCode;
-  } catch (error: unknown) {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 2;
-  }
+  const options = parseArguments(process.argv.slice(2));
+  const config = await loadConfig(root);
+  const files = listSourceFiles(root, config).filter(file => options.mode === 'check' || options.mode === 'update' || !options.pathPrefix || file.startsWith(options.pathPrefix));
+  const { exitCode, output } =
+    options.mode === 'fix'
+      ? fixFileNames({ root, config, files, isDryRun: options.isDryRun })
+      : runStowline({ root, config, mode: options.mode, allowNew: options.allowNew, files, rule: options.rule, showAll: options.showAll });
+  (exitCode === 0 ? process.stdout : process.stderr).write(`${output}\n`);
+  process.exitCode = exitCode;
+} catch (error: unknown) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 2;
 }

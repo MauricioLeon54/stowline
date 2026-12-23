@@ -1,4 +1,6 @@
+import type { ExportNameRule } from 'src/types/ExportNameRule';
 import type { LayerRule } from 'src/types/LayerRule';
+import type { RouteRule } from 'src/types/RouteRule';
 import type { RuleName } from 'src/types/RuleName';
 
 export type StowlineConfig = {
@@ -6,6 +8,8 @@ export type StowlineConfig = {
   include: Array<string>;
   /** Extra regular expressions (as strings) of paths to skip. */
   exclude: Array<string>;
+  /** File extensions to check. `.vue` checks the imports of `<script>` blocks (relative imports, layers). */
+  extensions: Array<string>;
   /** Path of the baseline file, relative to the repository root. */
   baseline: string;
   /** Most exported functions/constants allowed in one file. */
@@ -14,9 +18,13 @@ export type StowlineConfig = {
   dbFolder: string | undefined;
   /** Import boundaries checked by `layer-imports`. */
   layers: Array<LayerRule>;
+  /** Export names allowed besides the file name in some folders (Pinia stores: `cartStore.ts` → `useCartStore`). */
+  exportNames: Array<ExportNameRule>;
+  /** Where routes are declared; enables `route-path`. */
+  routes: RouteRule | undefined;
   /** Files allowed to group unrelated types (an ID registry, for example). */
   allowUnrelatedTypes: Array<string>;
-  /** Extra misspellings (regular expressions) rejected in exported names. */
+  /** Extra misspellings (regular expressions) rejected in exported names and route paths. */
   misspellings: Array<string>;
   /** Rules turned off for this repository. */
   rules: Partial<Record<RuleName, 'off'>>;

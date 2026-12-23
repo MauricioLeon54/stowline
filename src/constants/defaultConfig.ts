@@ -3,10 +3,13 @@ import type { StowlineConfig } from 'src/types/StowlineConfig';
 export const defaultConfig: StowlineConfig = {
   include: [''],
   exclude: [],
+  extensions: ['.ts', '.tsx'],
   baseline: 'stowline-baseline.json',
   maxValueExports: 5,
   dbFolder: undefined,
   layers: [],
+  exportNames: [],
+  routes: undefined,
   allowUnrelatedTypes: [],
   misspellings: [],
   rules: {},

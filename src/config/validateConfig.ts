@@ -12,5 +12,15 @@ export function validateConfig(loaded: Record<string, unknown>): StowlineConfig 
   if (!Number.isInteger(config.maxValueExports) || config.maxValueExports < 1) throw new Error('stowline: maxValueExports must be a positive integer');
   for (const layer of config.layers)
     if (typeof layer.target !== 'string' || !Array.isArray(layer.forbid) || layer.forbid.length === 0) throw new Error('stowline: each layer needs a target and a non-empty forbid list');
+  for (const { path, pattern } of config.exportNames)
+    if (typeof path !== 'string' || typeof pattern !== 'string' || !/\{name\}|\{Name\}/.test(pattern))
+      throw new Error('stowline: each exportNames entry needs a path and a pattern containing {name} or {Name}');
+  if (config.extensions.some(extension => !/^\.[a-z]+$/.test(extension))) throw new Error('stowline: extensions look like .ts, .tsx or .vue');
+  if (config.routes) {
+    const { target, calls } = config.routes as { target: unknown; calls: unknown };
+    const entries = typeof calls === 'object' && calls !== null && !Array.isArray(calls) ? Object.values(calls) : [];
+    if (typeof target !== 'string' || entries.length === 0 || entries.some(position => !Number.isInteger(position) || (position as number) < 0))
+      throw new Error('stowline: routes needs a target and calls mapping each route function to its path argument position, such as { apiMethod: 1 }');
+  }
   return config;
 }

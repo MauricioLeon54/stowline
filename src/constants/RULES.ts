@@ -10,4 +10,6 @@ export const RULES = {
   'constant-folder': 'a constants object (`as const`) must live in a constants/ folder',
   'layer-imports': 'a file imports a layer it must not depend on',
   'relative-imports': 'import through the path alias (`src/…`), never a relative path (`./`, `../`)',
+  'route-path': 'route path segments are kebab-case and correctly spelled; keep an old path only as a `@deprecated` alias',
+  'stale-exempt': 'the file is marked `stowline:exempt` but breaks no rule the marker skips; remove the marker',
 } as const;

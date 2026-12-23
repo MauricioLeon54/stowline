@@ -1,6 +1,6 @@
 {
   "name": "stowline",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Ratcheted code-structure checks for TypeScript repositories: one export per file named after it, types/ utils/ constants/ folders, db mapper folders and layer boundaries, with a baseline that may only shrink.",
   "license": "MIT",
   "author": "Mauricio León",
