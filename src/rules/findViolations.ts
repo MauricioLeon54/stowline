@@ -23,7 +23,7 @@ export function findViolations(file: string, text: string, config: StowlineConfi
   if (relativeImport) violations.push(['relative-imports', relativeImport]);
   for (const forbidden of findLayerViolations(file, imports, config.layers, config.aliases)) violations.push(['layer-imports', forbidden]);
   if (config.routes && file.startsWith(config.routes.target)) {
-    const badSegments = findRoutePathViolations(collectRoutePaths(source, config.routes.calls), misspelling);
+    const badSegments = findRoutePathViolations(collectRoutePaths(source, config.routes.calls), misspelling, config.routes.wordPattern);
     if (badSegments.length > 0) violations.push(['route-path', badSegments.join(',')]);
   }
   // A component is named by its file and exported by default: only its imports are checked.

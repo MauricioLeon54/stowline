@@ -24,7 +24,9 @@ export function validateConfig(loaded: Record<string, unknown>): StowlineConfig 
     throw new Error("stowline: aliases map a prefix ending in / to a repository prefix ending in /, such as { 'components/': 'src/components/' }");
   if (config.extensions.some(extension => !/^\.[a-z]+$/.test(extension))) throw new Error('stowline: extensions look like .ts, .tsx or .vue');
   if (config.routes) {
-    const { target, calls } = config.routes as { target: unknown; calls: unknown };
+    const { target, calls, wordPattern } = config.routes as { target: unknown; calls: unknown; wordPattern?: unknown };
+    if (wordPattern !== undefined && typeof wordPattern !== 'string') throw new Error('stowline: routes.wordPattern is a regular expression string');
+    if (typeof wordPattern === 'string') new RegExp(wordPattern);
     const entries = typeof calls === 'object' && calls !== null && !Array.isArray(calls) ? Object.values(calls) : [];
     if (typeof target !== 'string' || entries.length === 0 || entries.some(position => !Number.isInteger(position) || (position as number) < 0))
       throw new Error('stowline: routes needs a target and calls mapping each route function to its path argument position, such as { apiMethod: 1 }');

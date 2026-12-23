@@ -106,3 +106,11 @@ test('a placement rule flags a matching file outside its folder only', () => {
   assert.deepEqual(findViolations('src/utils/buildUserVm.ts', 'export function buildUserVm() {}', placementConfig), []);
   assert.throws(() => validateConfig({ placements: [{ files: 'Vm$', path: 'src/Api/types' }] }), /placements/);
 });
+
+test('a route word pattern accepts field-name words and still rejects camelCase actions', () => {
+  const fieldConfig = validateConfig({ routes: { target: 'src/api/', calls: { apiMethod: 1 }, wordPattern: '^([a-z0-9]+|[a-z][A-Za-z0-9]*Ids?)$' } });
+  const routes =
+    'export function apiX(url: string) {\n  apiMethod(HttpMethods.post, `${url}/get-products-by-productIds`, handler);\n  apiMethod(HttpMethods.get, `${url}/get-invoice-by-saleId/:saleId`, handler);\n  apiMethod(HttpMethods.get, `${url}/getStoreAppContext`, handler);\n}';
+  assert.deepEqual(findViolations('src/api/x/apiX.ts', routes, fieldConfig), [['route-path', 'getStoreAppContext']]);
+  assert.deepEqual(findViolations('src/api/x/apiX.ts', routes, config), [['route-path', 'get-products-by-productIds,get-invoice-by-saleId,getStoreAppContext']]);
+});

@@ -1,9 +1,10 @@
 import type { RoutePath } from 'src/types/RoutePath';
 
-const KEBAB_SEGMENT = /^\.?[a-z0-9]+([.-][a-z0-9]+)*$/;
+const DEFAULT_WORD_PATTERN = '^[a-z0-9]+$';
 
-/** Route path segments that are not kebab-case or contain a misspelling; deprecated aliases and `:params` are skipped. */
-export function findRoutePathViolations(paths: Array<RoutePath>, misspelling: RegExp): Array<string> {
+/** Route path segments with a word outside the word pattern (lowercase kebab-case by default) or a misspelling; deprecated aliases and `:params` are skipped. */
+export function findRoutePathViolations(paths: Array<RoutePath>, misspelling: RegExp, wordPattern: string = DEFAULT_WORD_PATTERN): Array<string> {
+  const word = new RegExp(wordPattern);
   const bad = new Set<string>();
   for (const { parts, isDeprecated } of paths) {
     if (isDeprecated) continue;
@@ -12,7 +13,8 @@ export function findRoutePathViolations(paths: Array<RoutePath>, misspelling: Re
         // A piece next to an interpolation may start or end with the hyphen that joins them: `get-${kind}`.
         const segment = rawSegment.replace(/^-|-$/g, '');
         if (!segment || /^[:*{]/.test(segment)) continue;
-        if (!KEBAB_SEGMENT.test(segment) || misspelling.test(segment.replace(/-/g, ''))) bad.add(segment);
+        const words = segment.replace(/^\./, '').split(/[.-]/);
+        if (words.some(part => !word.test(part)) || misspelling.test(segment.replace(/-/g, ''))) bad.add(segment);
       }
   }
   return [...bad];
