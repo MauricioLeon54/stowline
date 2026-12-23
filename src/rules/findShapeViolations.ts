@@ -23,8 +23,9 @@ export function findShapeViolations(file: string, base: string, exports: Array<E
   const stray = unrelatedTypes(base, types);
   if (stray.length > 0 && stray.length < types.length + (values.length > 0 ? 1 : 0)) {
     const strayNames = stray.map(({ name }) => name).join(',');
-    if (values.length > 0) violations.push(['mixed-types', strayNames]);
-    else if (!config.allowUnrelatedTypes.includes(file)) violations.push(['unrelated-types', strayNames]);
+    if (values.length > 0) {
+      if (!config.typeHomes.some(folder => file.startsWith(folder))) violations.push(['mixed-types', strayNames]);
+    } else if (!config.allowUnrelatedTypes.includes(file)) violations.push(['unrelated-types', strayNames]);
   }
   return violations;
 }

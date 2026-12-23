@@ -59,6 +59,12 @@ test('relates a type to its file through singular and plural forms and acronyms'
   assert.deepEqual(check('src/router/routes/store/kdsRoutes.ts', kds), []);
 });
 
+test('lets a type home hold the request and response types of its actions', () => {
+  const text = 'export const transactionApis = {};\nexport type GetWalletApiResponse = { balance: string };';
+  assert.deepEqual(check('src/Api/routes/transactionApis.ts', text), [['mixed-types', 'GetWalletApiResponse']]);
+  assert.deepEqual(check('src/Api/routes/transactionApis.ts', text, { ...config, typeHomes: ['src/Api/routes/'] }), []);
+});
+
 test('flags a types file grouping different subjects unless allowed', () => {
   const text = 'export type Sale = { id: string };\nexport type Driver = { id: string };';
   assert.deepEqual(check('src/types/Sale.ts', text), [['unrelated-types', 'Driver']]);

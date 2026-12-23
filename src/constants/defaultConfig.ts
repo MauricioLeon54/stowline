@@ -13,6 +13,7 @@ export const defaultConfig: StowlineConfig = {
   placements: [],
   constantFamilies: [],
   routes: undefined,
+  typeHomes: [],
   allowUnrelatedTypes: [],
   misspellings: [],
   rules: {},

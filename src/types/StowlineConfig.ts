@@ -33,6 +33,11 @@ export type StowlineConfig = {
   exportNames: Array<ExportNameRule>;
   /** Where routes are declared; enables `route-path`. */
   routes: RouteRule | undefined;
+  /**
+   * Folders (path prefixes ending in /) whose code files hold several endpoints or actions together with the request and response
+   * types of each (an API route registry, a Pinia store): `mixed-types` is not reported there.
+   */
+  typeHomes: Array<string>;
   /** Files allowed to group unrelated types (an ID registry, for example). */
   allowUnrelatedTypes: Array<string>;
   /** Extra misspellings (regular expressions) rejected in exported names and route paths. */

@@ -22,6 +22,8 @@ export function validateConfig(loaded: Record<string, unknown>): StowlineConfig 
   }
   if (!Array.isArray(config.constantFamilies) || config.constantFamilies.some(folder => typeof folder !== 'string' || !folder.endsWith('/')))
     throw new Error("stowline: constantFamilies lists folders ending in /, such as ['src/constants/']");
+  if (!Array.isArray(config.typeHomes) || config.typeHomes.some(folder => typeof folder !== 'string' || !folder.endsWith('/')))
+    throw new Error("stowline: typeHomes lists folders ending in /, such as ['src/stores/']");
   if (Object.entries(config.aliases).some(([alias, target]) => typeof target !== 'string' || !alias.endsWith('/') || !target.endsWith('/')))
     throw new Error("stowline: aliases map a prefix ending in / to a repository prefix ending in /, such as { 'components/': 'src/components/' }");
   if (config.extensions.some(extension => !/^\.[a-z]+$/.test(extension))) throw new Error('stowline: extensions look like .ts, .tsx or .vue');
