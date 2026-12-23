@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { EXEMPT_MARKER } from 'src/constants/EXEMPT_MARKER';
 import { MISSPELLINGS } from 'src/constants/MISSPELLINGS';
+import { fileNameForExport } from 'src/fix/fileNameForExport';
 import { findConfigReferences } from 'src/fix/findConfigReferences';
 import { readModule } from 'src/module/readModule';
 import { findViolations } from 'src/rules/findViolations';
@@ -56,7 +57,7 @@ export function planFileRenames(root: string, files: Array<string>, config: Stow
     }
     // A constants file is named after its type, not its plural object: CommissionTypes → CommissionType.ts.
     const singularType = exports.find(({ name, isType }) => isType && [`${name}s`, `${name}es`, `${name.replace(/y$/, '')}ies`].includes(value.name));
-    const to = path.posix.join(path.posix.dirname(file), `${singularType?.name ?? value.name}${path.posix.extname(file)}`);
+    const to = path.posix.join(path.posix.dirname(file), `${singularType?.name ?? fileNameForExport(file, value.name, config)}${path.posix.extname(file)}`);
     const isCaseOnly = to.toLowerCase() === file.toLowerCase();
     if (taken.has(to.toLowerCase()) || (!isCaseOnly && fs.existsSync(path.join(root, to)))) {
       plan.skipped.push(`${file}: ${to} already exists`);

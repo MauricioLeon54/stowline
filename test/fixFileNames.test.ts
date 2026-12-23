@@ -96,3 +96,9 @@ test('names a constants file after its type and counts overloads once', () => {
   assert.match(result.output, /src\/constants\/ComissionType\.ts → src\/constants\/CommissionType\.ts/);
   assert.match(result.output, /src\/db\/mapDocToComission\.ts → src\/db\/mapDocToCommission\.ts/);
 });
+
+test('names a file after the {name} of a configured export pattern', () => {
+  const root = makeGitRepo({ 'src/stores/comissionStore.ts': "export const useCommissionStore = defineStore('comission', () => ({}));" });
+  const storeConfig = validateConfig({ include: ['src/'], exportNames: [{ path: 'src/stores/', pattern: 'use{Name}' }] });
+  assert.match(fixFileNames({ root, config: storeConfig, files: ['src/stores/comissionStore.ts'], isDryRun: true }).output, /comissionStore\.ts → src\/stores\/commissionStore\.ts/);
+});
