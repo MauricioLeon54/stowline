@@ -54,7 +54,9 @@ export function planFileRenames(root: string, files: Array<string>, config: Stow
       plan.skipped.push(`${file}: named by path in ${reference.file}; rename it there too, by hand`);
       continue;
     }
-    const to = path.posix.join(path.posix.dirname(file), `${value.name}${path.posix.extname(file)}`);
+    // A constants file is named after its type, not its plural object: CommissionTypes → CommissionType.ts.
+    const singularType = exports.find(({ name, isType }) => isType && [`${name}s`, `${name}es`, `${name.replace(/y$/, '')}ies`].includes(value.name));
+    const to = path.posix.join(path.posix.dirname(file), `${singularType?.name ?? value.name}${path.posix.extname(file)}`);
     const isCaseOnly = to.toLowerCase() === file.toLowerCase();
     if (taken.has(to.toLowerCase()) || (!isCaseOnly && fs.existsSync(path.join(root, to)))) {
       plan.skipped.push(`${file}: ${to} already exists`);

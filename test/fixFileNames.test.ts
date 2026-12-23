@@ -85,3 +85,14 @@ test('renames a misspelled file name after its corrected export', () => {
   const root = makeGitRepo({ 'src/getComissionApi.ts': 'export function getCommissionApi() {}' });
   assert.match(fixFileNames({ root, config, files: ['src/getComissionApi.ts'], isDryRun: true }).output, /src\/getComissionApi\.ts → src\/getCommissionApi\.ts/);
 });
+
+test('names a constants file after its type and counts overloads once', () => {
+  const root = makeGitRepo({
+    'src/constants/ComissionType.ts': "export const CommissionTypes = { QTY: 'QTY' } as const;\nexport type CommissionType = (typeof CommissionTypes)[keyof typeof CommissionTypes];",
+    'src/db/mapDocToComission.ts':
+      'export function mapDocToCommission(doc: A): B;\nexport function mapDocToCommission(doc: undefined): undefined;\nexport function mapDocToCommission(doc: unknown) { return doc; }',
+  });
+  const result = fixFileNames({ root, config, files: ['src/constants/ComissionType.ts', 'src/db/mapDocToComission.ts'], isDryRun: true });
+  assert.match(result.output, /src\/constants\/ComissionType\.ts → src\/constants\/CommissionType\.ts/);
+  assert.match(result.output, /src\/db\/mapDocToComission\.ts → src\/db\/mapDocToCommission\.ts/);
+});
