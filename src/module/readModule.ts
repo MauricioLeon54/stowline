@@ -24,15 +24,20 @@ export function readModule(file: string, text: string): ModuleShape {
     if (!modifiers.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword)) continue;
     if (ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement)) exports.push({ name: statement.name.text, isType: true, text: statement.getText(source) });
     else if (ts.isVariableStatement(statement))
-      for (const declaration of statement.declarationList.declarations) exports.push({ name: declaration.name.getText(source), isType: false, isConstObject: isConstObject(declaration, source) });
+      for (const declaration of statement.declarationList.declarations)
+        exports.push({ name: declaration.name.getText(source), isType: false, isConstObject: isConstObject(declaration, source), isFunction: isFunctionValue(declaration) });
     else if (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement) || ts.isEnumDeclaration(statement)) {
       const name = statement.name?.text ?? '(anonymous)';
       // Overload signatures and their implementation are one export.
-      if (!exports.some(exported => exported.name === name && !exported.isType)) exports.push({ name, isType: false });
+      if (!exports.some(exported => exported.name === name && !exported.isType)) exports.push({ name, isType: false, isFunction: ts.isFunctionDeclaration(statement) });
     }
   }
   collectDynamicImports(source, imports);
   return { exports, isBarrel, hasDefault, imports, source };
+}
+
+function isFunctionValue({ initializer }: ts.VariableDeclaration): boolean {
+  return Boolean(initializer && (ts.isArrowFunction(initializer) || ts.isFunctionExpression(initializer)));
 }
 
 function isConstObject({ initializer }: ts.VariableDeclaration, source: ts.SourceFile): boolean {

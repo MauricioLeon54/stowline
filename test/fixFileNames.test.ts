@@ -130,3 +130,10 @@ test('flags misplaced files by name and moves them from moveFrom, keeping their 
   assert.match(result.output, /src\/types\/admin\/UserVm\.ts → src\/Api\/types\/admin\/UserVm\.ts \(1 imports\)/);
   assert.match(read(root, 'src/pages/User.vue'), /from 'src\/Api\/types\/admin\/UserVm'/);
 });
+
+test('names a file after a constant-case export in the file own case style', () => {
+  const root = makeGitRepo({ 'src/utils/version.ts': "export const APP_VERSION = '1';", 'src/config/Lifetime.ts': 'export const STRIPE_CHECKOUT_SESSION_LIFETIME_HOURS = 24;' });
+  const output = fixFileNames({ root, config, files: ['src/utils/version.ts', 'src/config/Lifetime.ts'], isDryRun: true }).output;
+  assert.match(output, /src\/utils\/version\.ts → src\/utils\/appVersion\.ts/);
+  assert.match(output, /src\/config\/Lifetime\.ts → src\/config\/StripeCheckoutSessionLifetimeHours\.ts/);
+});

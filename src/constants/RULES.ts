@@ -7,6 +7,8 @@ export const RULES = {
   'unrelated-types': 'a types file groups types about different subjects; split it by subject',
   'spelling': 'identifier contains a known misspelling',
   'db-mapper-folder': "a db Doc type or map…Doc function must live in the collection's mapper/ folder",
+  'constant-family': 'a constants file holds values about its own subject; move the unrelated ones to their own file',
+  'constant-function': 'a constants file holds data, not behavior; move the function to a utils/ file',
   'constant-folder': 'a constants object (`as const`) must live in a constants/ folder',
   'placement': 'a file with this kind of name must live in its configured folder',
   'layer-imports': 'a file imports a layer it must not depend on',

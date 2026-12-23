@@ -20,6 +20,7 @@ export function validateConfig(loaded: Record<string, unknown>): StowlineConfig 
       throw new Error('stowline: each placements entry needs files (a regular expression) and a path ending in /; moveFrom, when given, ends in /');
     new RegExp(files);
   }
+  if (typeof config.constantFamilies !== 'boolean') throw new Error('stowline: constantFamilies is true or false');
   if (Object.entries(config.aliases).some(([alias, target]) => typeof target !== 'string' || !alias.endsWith('/') || !target.endsWith('/')))
     throw new Error("stowline: aliases map a prefix ending in / to a repository prefix ending in /, such as { 'components/': 'src/components/' }");
   if (config.extensions.some(extension => !/^\.[a-z]+$/.test(extension))) throw new Error('stowline: extensions look like .ts, .tsx or .vue');

@@ -1,4 +1,5 @@
 import { allowedExportNames } from 'src/rules/allowedExportNames';
+import { findConstantFamilyViolations } from 'src/rules/findConstantFamilyViolations';
 import { unrelatedTypes } from 'src/rules/unrelatedTypes';
 import type { ExportedName } from 'src/types/ExportedName';
 import type { StowlineConfig } from 'src/types/StowlineConfig';
@@ -14,7 +15,9 @@ export function findShapeViolations(file: string, base: string, exports: Array<E
   const [firstValue] = values;
   const [firstType] = types;
 
-  if (firstValue && !values.some(({ name }) => allowedNames.includes(name))) violations.push(['file-name', firstValue.name]);
+  const isConstantsFile = config.constantFamilies && /(^|\/)constants\//.test(file);
+  if (isConstantsFile) violations.push(...findConstantFamilyViolations(base, values, allowedNames));
+  else if (firstValue && !values.some(({ name }) => allowedNames.includes(name))) violations.push(['file-name', firstValue.name]);
   if (firstType && values.length === 0 && !inTypesFolder && !types.some(({ name }) => name === base)) violations.push(['type-file-name', firstType.name]);
   if (values.length > config.maxValueExports) violations.push(['value-exports', String(values.length)]);
   const stray = unrelatedTypes(base, types);
