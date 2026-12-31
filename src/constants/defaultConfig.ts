@@ -17,5 +17,6 @@ export const defaultConfig: StowlineConfig = {
   allowUnrelatedTypes: [],
   misspellings: [],
   rules: {},
+  strict: false,
   docs: 'the stowline README',
 };

@@ -44,6 +44,11 @@ export type StowlineConfig = {
   misspellings: Array<string>;
   /** Rules turned off for this repository. */
   rules: Partial<Record<RuleName, 'off'>>;
+  /**
+   * Closes three gaps at the cost of reporting more: a local `export { … }` list counts as the exports it names, layers also
+   * see `require()`, import types and same-app paths in a monorepo, and the baseline freezes each forbidden layer separately.
+   */
+  strict: boolean;
   /** Where the rules are explained, printed when a check fails. */
   docs: string;
 };

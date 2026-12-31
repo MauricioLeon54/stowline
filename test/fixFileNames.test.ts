@@ -137,3 +137,58 @@ test('names a file after a constant-case export in the file own case style', () 
   assert.match(output, /src\/utils\/version\.ts → src\/utils\/appVersion\.ts/);
   assert.match(output, /src\/config\/Lifetime\.ts → src\/config\/StripeCheckoutSessionLifetimeHours\.ts/);
 });
+
+test('rewrites the app-relative imports of a monorepo, only in the app that owns the file', () => {
+  const root = makeGitRepo({
+    'apps/server/package.json': '{}',
+    'apps/web/package.json': '{}',
+    'packages/shared/package.json': '{}',
+    'apps/server/src/db/thing.ts': 'export function getThing() {}',
+    'apps/server/src/api/useThing.ts': "import { getThing } from 'src/db/thing';\nexport const useThing = getThing;",
+    'apps/server/test/thing.test.ts': "import { getThing } from 'src/db/thing';\nconst label = 'thing';",
+    'apps/web/src/db/thing.ts': 'export function thing() {}',
+    'apps/web/src/useWeb.ts': "import { thing } from 'src/db/thing';\nexport const useWeb = thing;",
+    'packages/shared/src/money.ts': 'export function formatMoney() {}',
+    'apps/web/src/pay.ts': "import { formatMoney } from '@x/shared/money';\nexport const pay = formatMoney;",
+    'stowline-baseline.json': JSON.stringify(['layer-imports:src/jobs/ apps/server/src/db/thing.ts']),
+  });
+  const monorepoConfig = validateConfig({ aliases: { '@x/shared/': 'packages/shared/src/' } });
+  const result = fixFileNames({ root, config: monorepoConfig, files: ['apps/server/src/db/thing.ts', 'apps/web/src/db/thing.ts', 'packages/shared/src/money.ts'], isDryRun: false });
+
+  assert.match(result.output, /apps\/server\/src\/db\/thing\.ts → apps\/server\/src\/db\/getThing\.ts \(2 imports\)/);
+  assert.match(read(root, 'apps/server/src/api/useThing.ts'), /from 'src\/db\/getThing'/);
+  assert.equal(read(root, 'apps/server/test/thing.test.ts'), "import { getThing } from 'src/db/getThing';\nconst label = 'thing';");
+  assert.match(read(root, 'apps/web/src/useWeb.ts'), /from 'src\/db\/thing'/);
+  assert.match(read(root, 'apps/web/src/pay.ts'), /from '@x\/shared\/formatMoney'/);
+  assert.deepEqual(JSON.parse(read(root, 'stowline-baseline.json')), ['layer-imports:src/jobs/ apps/server/src/db/getThing.ts']);
+});
+
+test("never renames a Lambda handler named by its app's own config file", () => {
+  const root = makeGitRepo({
+    'apps/server/src/queueConsumer.ts': 'export async function run() {}',
+    'apps/server/serverless.yml': 'functions:\n  queue:\n    handler: src/queueConsumer.run\n',
+  });
+  const result = fixFileNames({ root, config: validateConfig({}), files: ['apps/server/src/queueConsumer.ts'], isDryRun: true });
+  assert.match(result.output, /queueConsumer\.ts: named by path in apps\/server\/serverless\.yml/);
+});
+
+test('git records a case-only rename of a tracked file', () => {
+  const root = makeGitRepo({ 'src/a/createsale.ts': 'export function createSale() {}' });
+  const git = (...args: Array<string>) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+  git('config', 'core.ignorecase', 'true');
+  git('add', '-A');
+  fixFileNames({ root, config, files: ['src/a/createsale.ts'], isDryRun: false });
+  assert.equal(git('ls-files'), 'src/a/createSale.ts\n');
+  assert.deepEqual(fs.readdirSync(path.join(root, 'src/a')), ['createSale.ts']);
+});
+
+test('never renames a file with platform variants', () => {
+  const root = makeGitRepo({
+    'src/install.web.ts': 'export function useInstall() {}',
+    'src/install.ts': 'export function useInstall() {}',
+  });
+  const result = fixFileNames({ root, config, files: ['src/install.web.ts', 'src/install.ts'], isDryRun: true });
+  assert.match(result.output, /would rename 0 files/);
+  assert.match(result.output, /install\.web\.ts: has platform variants/);
+  assert.match(result.output, /install\.ts: has platform variants/);
+});

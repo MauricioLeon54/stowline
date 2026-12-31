@@ -5,6 +5,8 @@ import { EXEMPT_MARKER } from 'src/constants/EXEMPT_MARKER';
 import { MISSPELLINGS } from 'src/constants/MISSPELLINGS';
 import { fileNameForExport } from 'src/fix/fileNameForExport';
 import { findConfigReferences } from 'src/fix/findConfigReferences';
+import { hasPlatformVariants } from 'src/fix/hasPlatformVariants';
+import { namesPath } from 'src/fix/namesPath';
 import { readModule } from 'src/module/readModule';
 import { findViolations } from 'src/rules/findViolations';
 import type { RenamePlan } from 'src/types/RenamePlan';
@@ -27,7 +29,11 @@ export function planFileRenames(root: string, files: Array<string>, config: Stow
     const text = fs.readFileSync(path.join(root, file), 'utf8');
     if (EXEMPT_MARKER.test(text) || !findViolations(file, text, config).some(([rule]) => rule === 'file-name')) continue;
 
-    const { exports } = readModule(file, text);
+    if (hasPlatformVariants(root, file)) {
+      plan.skipped.push(`${file}: has platform variants; rename them together, by hand`);
+      continue;
+    }
+    const { exports } = readModule(file, text, config.strict);
     const values = exports.filter(({ isType }) => !isType);
     const [value] = values;
     const base = path.posix.basename(file).replace(/\.(ts|tsx)$/, '');
@@ -50,8 +56,7 @@ export function planFileRenames(root: string, files: Array<string>, config: Stow
       plan.skipped.push(`${file}: ${value.name} is a typo away from the file name; fix whichever is misspelled by hand`);
       continue;
     }
-    const pathMention = new RegExp(`(^|[^\\w/])${file.replace(/\.(ts|tsx)$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w/])`);
-    const reference = configFiles.find(({ text: configText }) => pathMention.test(configText));
+    const reference = configFiles.find(configFile => namesPath(configFile, file.replace(/\.(ts|tsx)$/, '')));
     if (reference) {
       plan.skipped.push(`${file}: named by path in ${reference.file}; rename it there too, by hand`);
       continue;

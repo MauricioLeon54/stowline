@@ -1,7 +1,6 @@
-import path from 'node:path';
-
 import { EXEMPT_MARKER } from 'src/constants/EXEMPT_MARKER';
 import { MISSPELLINGS } from 'src/constants/MISSPELLINGS';
+import { moduleBaseName } from 'src/files/moduleBaseName';
 import { collectRoutePaths } from 'src/module/collectRoutePaths';
 import { extractVueScript } from 'src/module/extractVueScript';
 import { readModule } from 'src/module/readModule';
@@ -14,14 +13,14 @@ import type { Violation } from 'src/types/Violation';
 /** Every rule a file breaks. `file` is repository-relative and `text` its contents. */
 export function findViolations(file: string, text: string, config: StowlineConfig): Array<Violation> {
   const isVue = file.endsWith('.vue');
-  const base = path.basename(file).replace(/\.[a-z]+$/, '');
-  const { exports, isBarrel, hasDefault, imports, source } = readModule(isVue ? `${file}.ts` : file, isVue ? extractVueScript(text) : text);
+  const base = moduleBaseName(file);
+  const { exports, isBarrel, hasDefault, imports, source } = readModule(isVue ? `${file}.ts` : file, isVue ? extractVueScript(text) : text, config.strict);
   const violations: Array<Violation> = [];
   const misspelling = new RegExp([...MISSPELLINGS, ...config.misspellings].join('|'), 'i');
 
   const relativeImport = imports.find(specifier => specifier.startsWith('./') || specifier.startsWith('../'));
   if (relativeImport) violations.push(['relative-imports', relativeImport]);
-  for (const forbidden of findLayerViolations(file, imports, config.layers, config.aliases)) violations.push(['layer-imports', forbidden]);
+  for (const forbidden of findLayerViolations(file, imports, config.layers, config.aliases, config.strict)) violations.push(['layer-imports', forbidden]);
   if (config.routes && file.startsWith(config.routes.target)) {
     const badSegments = findRoutePathViolations(collectRoutePaths(source, config.routes.calls), misspelling, config.routes.wordPattern);
     if (badSegments.length > 0) violations.push(['route-path', badSegments.join(',')]);

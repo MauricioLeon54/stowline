@@ -27,11 +27,13 @@ type RunStowlineRequest = {
 
 /**
  * Checks the repository against its baseline. Baseline entries are `rule path`: counts and names are not part
- * of the key, so a legacy file that shrinks never fails. The baseline may only shrink unless `allowNew` is given.
+ * of the key, so a legacy file that shrinks never fails (with `strict`, a layer entry names its layer). The baseline may only shrink unless `allowNew` is given.
  */
 export function runStowline({ root, config, mode, allowNew = false, rule, showAll = false, files = listSourceFiles(root, config) }: RunStowlineRequest): RunResult {
   const current = new Map<string, string>();
-  for (const file of files) for (const [rule, detail] of findViolations(file, fs.readFileSync(path.join(root, file), 'utf8'), config)) current.set(`${rule} ${file}`, detail);
+  for (const file of files)
+    for (const [rule, detail] of findViolations(file, fs.readFileSync(path.join(root, file), 'utf8'), config))
+      current.set(rule === 'layer-imports' && config.strict ? `${rule}:${detail} ${file}` : `${rule} ${file}`, detail);
 
   if (mode === 'json' || mode === 'report') {
     const listed = new Map([...current].filter(([key]) => !rule || splitKey(key).rule === rule));

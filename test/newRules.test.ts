@@ -128,3 +128,8 @@ test('constant families: related values pass, strangers and functions do not', (
   assert.deepEqual(findViolations('src/translates/constants/translateSaleStatus.ts', 'export function translateSaleStatus() {}', familyConfig), []);
   assert.throws(() => validateConfig({ constantFamilies: true }), /constantFamilies/);
 });
+
+test('names a platform variant without its suffix', () => {
+  for (const platform of ['web', 'native', 'ios', 'android']) assert.deepEqual(findViolations(`src/useInstall.${platform}.ts`, 'export function useInstall() {}', config), []);
+  assert.deepEqual(findViolations('src/install.web.ts', 'export function useInstall() {}', config), [['file-name', 'useInstall']]);
+});

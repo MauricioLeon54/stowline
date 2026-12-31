@@ -47,10 +47,11 @@ Other keys:
 - `routes`: where routes are declared and the position of the path argument of each route function, such as `{ target: 'src/api/', calls: { apiMethod: 1, get: 0, post: 0 } }`. Literal pieces of template paths are checked (`${url}/get-sale/:saleId`); `:params`, `*` and hyphens next to interpolations are allowed. `routes.wordPattern` (a regular expression string) sets what each hyphen-separated word may look like, `^[a-z0-9]+$` by default; `^([a-z0-9]+|[a-z][A-Za-z0-9]*Ids?)$` also accepts field names (`get-products-by-productIds`). A route registered right after a `@deprecated <reason>` comment is skipped: keep the old path as an alias of the new one until its clients are gone.
 - `typeHomes` (default `[]`): folders, such as `['src/Api/routes/', 'src/stores/']`, whose code files hold several endpoints or actions together with the request and response types of each. `mixed-types` is not reported there; types files still get `unrelated-types`.
 - `baseline` (default `stowline-baseline.json`), `maxValueExports` (default 5), `allowUnrelatedTypes` (files allowed to group unrelated types, such as an ID registry), `misspellings` (extra regular expressions, for exported names and route segments) and `rules` (`{ 'constant-folder': 'off' }`).
+- `strict` (default `false`): closes three gaps, at the cost of reporting more. A local `export { a, b }` list counts as the exports it names, instead of making the file a barrel. Layer checks also see `require('…')`, `import x = require('…')` and `import('…').Type`, and in a monorepo they apply `src/db/` to the app of the rule's `target`, so `../db/x` and an aliased path are caught too. The baseline freezes each forbidden layer separately (`layer-imports:src/db/ <file>`), so a legacy file cannot start importing a second one. After turning it on, review `stowline --report`, then run `stowline --update --allow-new` once.
 
 Unknown keys and rule names fail, so a typo never turns a check off.
 
-`layers[].forbid` lists import specifier prefixes; relative imports are resolved to repository paths first. Type-only and dynamic imports count.
+`layers[].forbid` lists import specifier prefixes; relative imports are resolved to repository paths first. Type-only and dynamic imports count; `strict` adds the rest.
 
 ## Commands
 
@@ -64,6 +65,10 @@ Unknown keys and rule names fail, so a typo never turns a check off.
 | `stowline --fix [--dry-run]`    | Renames each single-export file breaking `file-name` after its export, rewrites every import of it (alias, relative, `.js`, in `.ts`/`.js`/`.vue` files, tests and scripts included) and moves its baseline entries. Files that need a split, a misspelled export or a name already taken are listed as skipped. |
 
 `--path <prefix>` limits `--report`, `--json` and `--fix` to the files under a path, and `--rule <name>` limits `--report` and `--json` to one rule, so a cleanup can go folder by folder. After `--fix`, run your type check and `stowline --update`.
+
+In a monorepo, `--fix` rewrites `src/…` imports inside the package (the folder with a `package.json`) that owns the renamed file; imports through a package name need an `aliases` entry, such as `{ '@acme/shared/': 'packages/shared/src/' }`. It never renames a file that a config names by path (`handler: src/api.run`, from the repository root or the config's own folder) or one with platform variants (`useInstall.web.ts`).
+
+Platform variants (`.web`, `.native`, `.ios`, `.android`) are named without their suffix: `useInstall.web.ts` exports `useInstall`.
 
 Checked: tracked and untracked-but-not-ignored files with the configured extensions, except `.d.ts`, tests (`.test.`, `.spec.`, `test/`, `tests/`, `__tests__/`, `e2e/`), `scripts/`, `dist/`, `android/`, `ios/` and `*.config.*`. Files with a default export, barrels (`export … from`), `index` files and Lambda entries (exporting `handler`) keep their shape. Any other file that must stay whole says why with a comment that starts with the marker, `// stowline:exempt <reason>`; it still gets the layer, spelling and folder checks.
 

@@ -1,9 +1,11 @@
-import { collectDynamicImports } from 'src/module/collectDynamicImports';
+import { collectNestedImports } from 'src/module/collectNestedImports';
+import { describeDeclaration } from 'src/module/describeDeclaration';
 import type { ExportedName } from 'src/types/ExportedName';
 import type { ModuleShape } from 'src/types/ModuleShape';
 import ts from 'typescript';
 
-export function readModule(file: string, text: string): ModuleShape {
+/** What a file exports and imports. `isStrict` reads a local `export { … }` list as the exports it names, and every kind of import. */
+export function readModule(file: string, text: string, isStrict = false): ModuleShape {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const exports: Array<ExportedName> = [];
   const imports: Array<string> = [];
@@ -12,7 +14,12 @@ export function readModule(file: string, text: string): ModuleShape {
   for (const statement of source.statements) {
     if (ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier)) imports.push(statement.moduleSpecifier.text);
     if (ts.isExportDeclaration(statement)) {
-      isBarrel = true;
+      const listed = isStrict ? readLocalExports(statement, source) : undefined;
+      if (!listed) isBarrel = true;
+      else {
+        if (listed.some(({ name }) => name === 'default')) hasDefault = true;
+        exports.push(...listed);
+      }
       if (statement.moduleSpecifier && ts.isStringLiteral(statement.moduleSpecifier)) imports.push(statement.moduleSpecifier.text);
       continue;
     }
@@ -22,24 +29,21 @@ export function readModule(file: string, text: string): ModuleShape {
       continue;
     }
     if (!modifiers.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword)) continue;
-    if (ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement)) exports.push({ name: statement.name.text, isType: true, text: statement.getText(source) });
-    else if (ts.isVariableStatement(statement))
-      for (const declaration of statement.declarationList.declarations)
-        exports.push({ name: declaration.name.getText(source), isType: false, isConstObject: isConstObject(declaration, source), isFunction: isFunctionValue(declaration) });
-    else if (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement) || ts.isEnumDeclaration(statement)) {
-      const name = statement.name?.text ?? '(anonymous)';
-      // Overload signatures and their implementation are one export.
-      if (!exports.some(exported => exported.name === name && !exported.isType)) exports.push({ name, isType: false, isFunction: ts.isFunctionDeclaration(statement) });
-    }
+    // Overload signatures and their implementation are one export.
+    for (const described of describeDeclaration(statement, source))
+      if (described.isType || ts.isVariableStatement(statement) || !exports.some(({ name, isType }) => name === described.name && !isType)) exports.push(described);
   }
-  collectDynamicImports(source, imports);
+  collectNestedImports(source, imports, isStrict);
   return { exports, isBarrel, hasDefault, imports, source };
 }
 
-function isFunctionValue({ initializer }: ts.VariableDeclaration): boolean {
-  return Boolean(initializer && (ts.isArrowFunction(initializer) || ts.isFunctionExpression(initializer)));
-}
-
-function isConstObject({ initializer }: ts.VariableDeclaration, source: ts.SourceFile): boolean {
-  return Boolean(initializer && ts.isAsExpression(initializer) && initializer.type.getText(source) === 'const' && ts.isObjectLiteralExpression(initializer.expression));
+/** The declarations a local `export { a, b as c }` names, or `undefined` for a re-export: from a module, or of an imported name. */
+function readLocalExports({ moduleSpecifier, exportClause }: ts.ExportDeclaration, source: ts.SourceFile): Array<ExportedName> | undefined {
+  if (moduleSpecifier || !exportClause || !ts.isNamedExports(exportClause)) return undefined;
+  const declared = source.statements.flatMap(statement => describeDeclaration(statement, source));
+  const listed = exportClause.elements.map(({ name, propertyName }) => {
+    const declaration = declared.find(candidate => candidate.name === (propertyName ?? name).text);
+    return declaration && { ...declaration, name: name.text };
+  });
+  return listed.every(entry => entry !== undefined) ? listed : undefined;
 }

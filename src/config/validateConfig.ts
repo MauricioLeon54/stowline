@@ -9,6 +9,7 @@ export function validateConfig(loaded: Record<string, unknown>): StowlineConfig 
   const config: StowlineConfig = { ...defaultConfig, ...loaded };
   const unknownRules = Object.keys(config.rules).filter(rule => !(rule in RULES));
   if (unknownRules.length > 0) throw new Error(`stowline: unknown rules: ${unknownRules.join(', ')}`);
+  if (typeof config.strict !== 'boolean') throw new Error('stowline: strict must be true or false');
   if (!Number.isInteger(config.maxValueExports) || config.maxValueExports < 1) throw new Error('stowline: maxValueExports must be a positive integer');
   for (const layer of config.layers)
     if (typeof layer.target !== 'string' || !Array.isArray(layer.forbid) || layer.forbid.length === 0) throw new Error('stowline: each layer needs a target and a non-empty forbid list');
